@@ -1,0 +1,218 @@
+@import "tailwindcss";
+
+/* ==============================
+   DISKTROLINE DESIGN SYSTEM
+   ============================== */
+
+:root {
+  /* Primary Colors */
+  --primary: #27bff1;
+  --primary-rgb: 39, 191, 241;
+
+  /* Dark Theme (Default) */
+  --background-dark: #101e22;
+  --obsidian: #050608;
+  --deep-space: #0b0c10;
+  --surface-dark: #16262c;
+  --terminal-bg: #151b1e;
+  --terminal-header: #1f292e;
+
+  /* Light Theme */
+  --background-light: #f6f8f8;
+  --surface-light: #ffffff;
+
+  /* Semantics */
+  --foreground: #ffffff;
+  --foreground-muted: #9ca3af;
+  --border-color: #283539;
+  --border-highlight: #3b4e54;
+
+  /* Glows */
+  --cyan-glow: rgba(39, 191, 241, 0.4);
+  --cyan-glow-strong: rgba(39, 191, 241, 0.8);
+
+  /* Fonts */
+  --font-display: "Space Grotesk", sans-serif;
+  --font-mono: "Fira Code", monospace;
+}
+
+/* ==============================
+   TAILWIND V4 DESIGN TOKENS
+   ============================== */
+@theme inline {
+  /* Colors */
+  --color-primary: var(--primary);
+  --color-background: var(--background-dark);
+  --color-foreground: var(--foreground);
+  --color-obsidian: var(--obsidian);
+  --color-deep-space: var(--deep-space);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-light: var(--surface-light);
+  --color-terminal-bg: var(--terminal-bg);
+  --color-terminal-header: var(--terminal-header);
+  --color-border: var(--border-color);
+  --color-border-highlight: var(--border-highlight);
+  --color-muted: var(--foreground-muted);
+
+  /* Fonts */
+  --font-sans: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+/* ==============================
+   BASE STYLES
+   ============================== */
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background-dark);
+  color: var(--foreground);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--primary);
+  color: var(--obsidian);
+}
+
+/* ==============================
+   UTILITY CLASSES
+   ============================== */
+
+/* Glass Cards */
+.glass-card {
+  background: rgba(27, 36, 39, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.glass-card-highlight {
+  background: rgba(27, 36, 39, 0.85);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(39, 191, 241, 0.3);
+  box-shadow: 0 0 40px -10px rgba(39, 191, 241, 0.15);
+}
+
+.deconstructed-module {
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(39, 191, 241, 0.2);
+  background: rgba(11, 12, 16, 0.6);
+}
+
+/* Glows */
+.text-glow {
+  text-shadow: 0 0 20px rgba(39, 191, 241, 0.5);
+}
+
+.glow-box {
+  box-shadow: 0 0 20px rgba(39, 191, 241, 0.15);
+}
+
+/* Grid Background */
+.bg-grid-mesh {
+  background-image: linear-gradient(to right, rgba(39, 191, 241, 0.05) 1px, transparent 1px),
+                    linear-gradient(to bottom, rgba(39, 191, 241, 0.05) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+
+.bg-grid-pattern {
+  background-image: linear-gradient(to right, #1f2e33 1px, transparent 1px),
+                    linear-gradient(to bottom, #1f2e33 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Singularity Effect */
+.singularity {
+  background: radial-gradient(circle, #000 30%, var(--primary) 70%, transparent 100%);
+  box-shadow: 0 0 100px var(--primary), inset 0 0 50px #000;
+}
+
+/* Diamond Shard Shape */
+.shard {
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+
+/* ==============================
+   ANIMATIONS
+   ============================== */
+@keyframes drift {
+  0% { transform: translateY(0) rotate(0deg); }
+  100% { transform: translateY(-100px) rotate(360deg); }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 1; box-shadow: 0 0 20px rgba(39, 191, 241, 0.6); }
+  50% { opacity: 0.5; box-shadow: 0 0 40px rgba(39, 191, 241, 0.3); }
+}
+
+@keyframes flow {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+@keyframes shimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(100%); }
+}
+
+.pipe-flow {
+  background: linear-gradient(90deg, transparent 0%, var(--primary) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: flow 2s linear infinite;
+}
+
+.animate-pulse-glow {
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* ==============================
+   CODE SYNTAX HIGHLIGHTING
+   ============================== */
+.syntax-keyword { color: #27bff1; }
+.syntax-func { color: #4ade80; }
+.syntax-string { color: #facc15; }
+.syntax-comment { color: #6b7280; font-style: italic; }
+.syntax-num { color: #f472b6; }
+
+/* ==============================
+   SCROLLBAR
+   ============================== */
+.terminal-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.terminal-scroll::-webkit-scrollbar-track {
+  background: var(--terminal-header);
+}
+
+.terminal-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-highlight);
+  border-radius: 4px;
+}
+
+/* ==============================
+   VORTEX/INTRO EFFECT
+   ============================== */
+.vortex-container {
+  perspective: 1000px;
+  background: radial-gradient(circle at center, var(--background-dark) 0%, var(--obsidian) 100%);
+}
+
+.central-beam {
+  background: linear-gradient(to right, transparent, rgba(39, 191, 241, 0.8), white, rgba(39, 191, 241, 0.8), transparent);
+  filter: blur(20px);
+  box-shadow: 0 0 100px var(--primary);
+}
+
+/* Perspective Utility */
+.perspective-2000 {
+  perspective: 2000px;
+}
