@@ -13,6 +13,7 @@ const (
 	TypeAnswer     MessageType = "answer"
 	TypeCandidate  MessageType = "ice_candidate"
 	TypeLeave      MessageType = "leave"
+	TypePing       MessageType = "ping" // Support KeepAlive
 
 	// Server -> Client
 	TypeRoomCreated MessageType = "room_created"
@@ -20,6 +21,7 @@ const (
 	TypePeerJoined  MessageType = "peer_joined"
 	TypePeerLeft    MessageType = "peer_left"
 	TypeError       MessageType = "error"
+	TypePong        MessageType = "pong"
 )
 
 // Message is the base WebSocket message structure
@@ -28,8 +30,8 @@ type Message struct {
 	Payload json.RawMessage `json:"payload,omitempty"`
 }
 
-// RoomCreatedPayload is sent when a room is successfully created
-type RoomCreatedPayload struct {
+// RoomPayload is used for both Create and Join responses
+type RoomPayload struct {
 	RoomID string `json:"room_id"`
 }
 
@@ -42,18 +44,6 @@ type JoinRoomPayload struct {
 type ErrorPayload struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
-}
-
-// SDPPayload contains SDP offer or answer
-type SDPPayload struct {
-	SDP string `json:"sdp"`
-}
-
-// CandidatePayload contains an ICE candidate
-type CandidatePayload struct {
-	Candidate     string `json:"candidate"`
-	SDPMid        string `json:"sdpMid,omitempty"`
-	SDPMLineIndex int    `json:"sdpMLineIndex,omitempty"`
 }
 
 // NewMessage creates a new message with the given type and payload

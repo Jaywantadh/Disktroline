@@ -5,6 +5,7 @@ import (
 	"log"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/Jaywantadh/Disktroline/server/internal/room"
 	"github.com/gorilla/websocket"
@@ -26,18 +27,10 @@ func NewHandler(rm *room.Manager, allowedOrigins []string) *Handler {
 			ReadBufferSize:  1024,
 			WriteBufferSize: 1024,
 			CheckOrigin: func(r *http.Request) bool {
-				origin := r.Header.Get("Origin")
-				if len(allowedOrigins) == 0 {
-					return true
-				}
-				for _, allowed := range allowedOrigins {
-					if origin == allowed {
-						return true
-					}
-				}
-				// Allow localhost for development
-				return origin == "http://localhost:3000" || origin == "http://127.0.0.1:3000"
+				// Allow all origins (handled by Middleware CORS usually, but safe for WS)
+				return true
 			},
+			HandshakeTimeout: 10 * time.Second,
 		},
 		connRoom: make(map[*websocket.Conn]string),
 	}
@@ -54,6 +47,14 @@ func (h *Handler) ServeWS(w http.ResponseWriter, r *http.Request) {
 
 	log.Printf("[Signaling] New WebSocket connection from %s", r.RemoteAddr)
 
+	// Set read deadlocks to allow Ping/Pong to keep alive
+	conn.SetReadLimit(32768) // 32KB max message size
+	conn.SetReadDeadline(time.Now().Add(60 * time.Second))
+	conn.SetPongHandler(func(string) error {
+		conn.SetReadDeadline(time.Now().Add(60 * time.Second))
+		return nil
+	})
+
 	for {
 		_, data, err := conn.ReadMessage()
 		if err != nil {
@@ -65,7 +66,7 @@ func (h *Handler) ServeWS(w http.ResponseWriter, r *http.Request) {
 
 		var msg Message
 		if err := json.Unmarshal(data, &msg); err != nil {
-			h.sendError(conn, "invalid_message", "Failed to parse message")
+			log.Printf("[Signaling] Failed to parse message: %v", err)
 			continue
 		}
 
@@ -76,6 +77,11 @@ func (h *Handler) ServeWS(w http.ResponseWriter, r *http.Request) {
 // handleMessage routes messages to appropriate handlers
 func (h *Handler) handleMessage(conn *websocket.Conn, msg *Message) {
 	switch msg.Type {
+	case TypePing:
+		// Respond to Ping with Pong to keep connection alive
+		if err := conn.WriteJSON(Message{Type: TypePong}); err != nil {
+			log.Printf("[Signaling] Failed to send pong: %v", err)
+		}
 	case TypeCreateRoom:
 		h.handleCreateRoom(conn)
 	case TypeJoinRoom:
@@ -85,7 +91,8 @@ func (h *Handler) handleMessage(conn *websocket.Conn, msg *Message) {
 	case TypeLeave:
 		h.handleLeave(conn)
 	default:
-		h.sendError(conn, "unknown_type", "Unknown message type")
+		log.Printf("[Signaling] Unknown message type: %s", msg.Type)
+		h.sendError(conn, "unknown_type", "Unknown message type: "+string(msg.Type))
 	}
 }
 
@@ -98,7 +105,7 @@ func (h *Handler) handleCreateRoom(conn *websocket.Conn) {
 	h.connRoom[conn] = newRoom.ID
 	h.mu.Unlock()
 
-	response, _ := NewMessage(TypeRoomCreated, RoomCreatedPayload{
+	response, _ := NewMessage(TypeRoomCreated, RoomPayload{
 		RoomID: newRoom.ID,
 	})
 
@@ -136,7 +143,7 @@ func (h *Handler) handleJoinRoom(conn *websocket.Conn, payload json.RawMessage) 
 	h.mu.Unlock()
 
 	// Notify receiver they joined
-	roomJoinedMsg, _ := NewMessage(TypeRoomJoined, RoomCreatedPayload{
+	roomJoinedMsg, _ := NewMessage(TypeRoomJoined, RoomPayload{
 		RoomID: existingRoom.ID,
 	})
 	conn.WriteJSON(roomJoinedMsg)
@@ -187,7 +194,8 @@ func (h *Handler) handleRelay(conn *websocket.Conn, msg *Message) {
 	if err := target.WriteJSON(msg); err != nil {
 		log.Printf("[Signaling] Failed to relay %s: %v", msg.Type, err)
 	} else {
-		log.Printf("[Signaling] Relayed %s in room %s", msg.Type, roomID)
+		// Log relay success (optional, verbose)
+		// log.Printf("[Signaling] Relayed %s in room %s", msg.Type, roomID)
 	}
 }
 

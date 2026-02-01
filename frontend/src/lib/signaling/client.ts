@@ -33,7 +33,7 @@ export class SignalingClient {
     private maxReconnectAttempts = 5;
     private reconnectDelay = 1000;
     private isIntentionallyClosed = false;
-    // private pingInterval: NodeJS.Timeout | null = null; // Removed
+    private pingInterval: NodeJS.Timeout | null = null;
 
     /**
      * Connect to the signaling server
@@ -51,14 +51,14 @@ export class SignalingClient {
             this.ws.onopen = () => {
                 console.log("[Signaling] Connected to server");
                 this.reconnectAttempts = 0;
-                // this.startKeepAlive(); // Removed
+                this.startKeepAlive();
                 this.emit("connected");
                 resolve();
             };
 
             this.ws.onclose = (event) => {
                 console.log("[Signaling] Disconnected:", event.code, event.reason);
-                // this.stopKeepAlive(); // Removed
+                this.stopKeepAlive();
                 this.emit("disconnected");
 
                 if (!this.isIntentionallyClosed && this.reconnectAttempts < this.maxReconnectAttempts) {
@@ -70,13 +70,14 @@ export class SignalingClient {
 
             this.ws.onerror = (error) => {
                 console.error("[Signaling] WebSocket error:", error);
-                // this.stopKeepAlive(); // Removed
+                this.stopKeepAlive();
                 reject(new Error("Failed to connect to signaling server"));
             };
 
             this.ws.onmessage = (event) => {
                 try {
                     const message: SignalingMessage = JSON.parse(event.data);
+                    if (message.type === "pong") return; // Ignore pong
                     this.handleMessage(message);
                 } catch (err) {
                     console.error("[Signaling] Failed to parse message:", err);
@@ -90,7 +91,7 @@ export class SignalingClient {
      */
     disconnect(): void {
         this.isIntentionallyClosed = true;
-        // this.stopKeepAlive(); // Removed
+        this.stopKeepAlive();
         this.eventHandlers.clear();
         if (this.ws) {
             this.send({ type: "leave" });
@@ -240,7 +241,21 @@ export class SignalingClient {
         }
     }
 
+    private startKeepAlive() {
+        this.stopKeepAlive();
+        this.pingInterval = setInterval(() => {
+            if (this.ws?.readyState === WebSocket.OPEN) {
+                this.ws.send(JSON.stringify({ type: "ping" }));
+            }
+        }, 30000);
+    }
 
+    private stopKeepAlive() {
+        if (this.pingInterval) {
+            clearInterval(this.pingInterval);
+            this.pingInterval = null;
+        }
+    }
 }
 
 // Singleton instance

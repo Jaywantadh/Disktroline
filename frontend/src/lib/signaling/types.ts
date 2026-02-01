@@ -11,7 +11,9 @@ export type MessageType =
     | "answer"
     | "ice_candidate"
     | "leave"
-    | "error";
+    | "error"
+    | "ping"
+    | "pong";
 
 export interface SignalingMessage {
     type: MessageType;
