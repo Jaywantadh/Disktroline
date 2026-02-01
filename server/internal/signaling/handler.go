@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"sync"
 
-	"github.com/disktroline/server/internal/room"
+	"github.com/Jaywantadh/Disktroline/server/internal/room"
 	"github.com/gorilla/websocket"
 )
 
