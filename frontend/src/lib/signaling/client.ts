@@ -33,6 +33,7 @@ export class SignalingClient {
     private maxReconnectAttempts = 5;
     private reconnectDelay = 1000;
     private isIntentionallyClosed = false;
+    private pingInterval: NodeJS.Timeout | null = null;
 
     /**
      * Connect to the signaling server
@@ -50,12 +51,14 @@ export class SignalingClient {
             this.ws.onopen = () => {
                 console.log("[Signaling] Connected to server");
                 this.reconnectAttempts = 0;
+                this.startKeepAlive();
                 this.emit("connected");
                 resolve();
             };
 
             this.ws.onclose = (event) => {
                 console.log("[Signaling] Disconnected:", event.code, event.reason);
+                this.stopKeepAlive();
                 this.emit("disconnected");
 
                 if (!this.isIntentionallyClosed && this.reconnectAttempts < this.maxReconnectAttempts) {
@@ -67,6 +70,7 @@ export class SignalingClient {
 
             this.ws.onerror = (error) => {
                 console.error("[Signaling] WebSocket error:", error);
+                this.stopKeepAlive();
                 reject(new Error("Failed to connect to signaling server"));
             };
 
@@ -86,6 +90,7 @@ export class SignalingClient {
      */
     disconnect(): void {
         this.isIntentionallyClosed = true;
+        this.stopKeepAlive();
         this.eventHandlers.clear();
         if (this.ws) {
             this.send({ type: "leave" });
@@ -232,6 +237,22 @@ export class SignalingClient {
         const handlers = this.eventHandlers.get(event);
         if (handlers) {
             handlers.forEach((handler) => handler(data));
+        }
+    }
+
+    private startKeepAlive() {
+        this.stopKeepAlive();
+        this.pingInterval = setInterval(() => {
+            if (this.ws?.readyState === WebSocket.OPEN) {
+                this.ws.send(JSON.stringify({ type: "ping" }));
+            }
+        }, 30000);
+    }
+
+    private stopKeepAlive() {
+        if (this.pingInterval) {
+            clearInterval(this.pingInterval);
+            this.pingInterval = null;
         }
     }
 }

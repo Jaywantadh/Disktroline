@@ -9,11 +9,25 @@ export type PeerConnectionEventType =
 
 export type PeerConnectionEventHandler = (data?: unknown) => void;
 
-// ICE servers configuration
+// ICE servers configuration (Includes TURN for Mobile/Cross-Device)
 const ICE_SERVERS: RTCIceServer[] = [
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun2.l.google.com:19302" },
+    {
+        urls: "turn:openrelay.metered.ca:80",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+    },
+    {
+        urls: "turn:openrelay.metered.ca:443",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+    },
+    {
+        urls: "turn:openrelay.metered.ca:443?transport=tcp",
+        username: "openrelayproject",
+        credential: "openrelayproject"
+    }
 ];
 
 /**
@@ -25,6 +39,10 @@ export class PeerConnection {
     private eventHandlers: Map<PeerConnectionEventType, PeerConnectionEventHandler[]> = new Map();
     private state: ConnectionState = "new";
     private isSender: boolean;
+
+    // ICE Candidate Buffering to prevent race conditions
+    private candidateQueue: RTCIceCandidate[] = [];
+    private isRemoteDescriptionSet = false;
 
     // Bound handlers for cleanup
     private onOfferHandler: (data: unknown) => void;
@@ -46,6 +64,9 @@ export class PeerConnection {
     async init(): Promise<void> {
         this.pc = new RTCPeerConnection({
             iceServers: ICE_SERVERS,
+            iceCandidatePoolSize: 10,
+            bundlePolicy: "max-bundle",
+            iceTransportPolicy: "all"
         });
 
         this.setupEventHandlers();
@@ -75,17 +96,11 @@ export class PeerConnection {
      * Handle incoming SDP offer and create answer (receiver only)
      */
     async handleOffer(sdp: string): Promise<void> {
-        if (!this.pc) return; // Ignore if closed
+        if (!this.pc) return;
 
         // Avoid race condition if state is already stable/participating
         if (this.pc.signalingState !== "stable" && this.pc.signalingState !== "have-remote-offer") {
-            // If we are initiating (have-local-offer), and receive offer -> glare.
-            // But here checking simple stable might be enough for basic flow duplication prevention.
-            // Actually, if duplicate offer arrives when we are stable (after answering), we might re-answer?
-            // But if we already answered, 'stable' is correct.
-            // If we receive "offer" when 'stable', it's renegotiation.
-            // If we strictly only support initial handshake, we could ignore subsequent offers?
-            // But duplicate handling is better fixed by removing listeners.
+            // Glare handling omitted for simplicity in this stable version
         }
 
         try {
@@ -93,6 +108,9 @@ export class PeerConnection {
                 type: "offer",
                 sdp,
             });
+
+            this.isRemoteDescriptionSet = true;
+            await this.flushCandidates();
 
             const answer = await this.pc.createAnswer();
             await this.pc.setLocalDescription(answer);
@@ -116,6 +134,8 @@ export class PeerConnection {
                 type: "answer",
                 sdp,
             });
+            this.isRemoteDescriptionSet = true;
+            await this.flushCandidates();
         } catch (err) {
             console.error("[WebRTC] Error handling answer:", err);
         }
@@ -127,17 +147,36 @@ export class PeerConnection {
     async handleCandidate(candidate: CandidatePayload): Promise<void> {
         if (!this.pc) return;
 
-        try {
-            await this.pc.addIceCandidate(
-                new RTCIceCandidate({
-                    candidate: candidate.candidate,
-                    sdpMid: candidate.sdpMid,
-                    sdpMLineIndex: candidate.sdpMLineIndex,
-                })
-            );
-        } catch (err) {
-            console.error("[WebRTC] Failed to add ICE candidate:", err);
+        const iceCandidate = new RTCIceCandidate({
+            candidate: candidate.candidate,
+            sdpMid: candidate.sdpMid,
+            sdpMLineIndex: candidate.sdpMLineIndex,
+        });
+
+        if (this.isRemoteDescriptionSet) {
+            try {
+                await this.pc.addIceCandidate(iceCandidate);
+            } catch (err) {
+                console.error("[WebRTC] Failed to add ICE candidate:", err);
+            }
+        } else {
+            console.log("[WebRTC] Queuing ICE Candidate (Remote desc not ready)");
+            this.candidateQueue.push(iceCandidate);
         }
+    }
+
+    private async flushCandidates() {
+        if (!this.pc || this.candidateQueue.length === 0) return;
+
+        console.log(`[WebRTC] Flushing ${this.candidateQueue.length} queued candidates`);
+        for (const candidate of this.candidateQueue) {
+            try {
+                await this.pc.addIceCandidate(candidate);
+            } catch (err) {
+                console.error("[WebRTC] Failed to add queued candidate:", err);
+            }
+        }
+        this.candidateQueue = [];
     }
 
     /**
@@ -186,6 +225,8 @@ export class PeerConnection {
             this.pc = null;
         }
         this.setState("disconnected");
+        this.candidateQueue = [];
+        this.isRemoteDescriptionSet = false;
     }
 
     private createDataChannel(): void {
@@ -204,6 +245,7 @@ export class PeerConnection {
 
         this.pc.onicecandidate = (event) => {
             if (event.candidate) {
+                console.log(`[WebRTC] Generated CANDIDATE (${event.candidate.type})`);
                 getSignalingClient().sendCandidate(event.candidate);
             }
         };

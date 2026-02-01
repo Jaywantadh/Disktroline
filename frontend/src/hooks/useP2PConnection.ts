@@ -136,7 +136,13 @@ export function useP2PConnection() {
                     return;
                 }
 
-                await peerConn.createOffer();
+                // Add delay for mobile latency / cross-device stability
+                setTimeout(async () => {
+                    // Check if connection is still valid
+                    if (peerConnectionRef.current === peerConn) {
+                        await peerConn.createOffer();
+                    }
+                }, 1000);
             } catch (err) {
                 console.error("[P2P] Error initializing PeerConnection:", err);
                 addLog({ type: "error", message: "Failed to initialize P2P connection" });
