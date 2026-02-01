@@ -1,4 +1,4 @@
-module github.com/disktroline/server
+module github.com/Jaywantadh/Disktroline/server
 
 go 1.21
 

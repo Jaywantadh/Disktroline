@@ -8,9 +8,9 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/disktroline/server/internal/config"
-	"github.com/disktroline/server/internal/room"
-	"github.com/disktroline/server/internal/signaling"
+	"github.com/Jaywantadh/Disktroline/server/internal/config"
+	"github.com/Jaywantadh/Disktroline/server/internal/room"
+	"github.com/Jaywantadh/Disktroline/server/internal/signaling"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/go-chi/cors"
