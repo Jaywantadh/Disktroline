@@ -115,10 +115,17 @@ export class TransferEngine {
             return;
         }
 
-        // High watermark - pause sending when buffer exceeds this
-        const HIGH_WATERMARK = 16 * 1024 * 1024; // 16MB buffer before pausing
+        // Lower watermark to prevent queue overflow (browsers typically have 16MB limit)
+        const HIGH_WATERMARK = 4 * 1024 * 1024; // 4MB - leave room for overhead
 
         for (let i = 0; i < totalChunks; i++) {
+            // Check if connection is still open
+            if (this.dc.readyState !== "open") {
+                console.error("[Transfer] Data channel closed during transfer");
+                useTransferStore.getState().addLog({ type: "error", message: "Connection lost during transfer" });
+                return;
+            }
+
             const offset = i * chunkSize;
             // Handle last chunk size correctly
             const size = Math.min(chunkSize, file.size - offset);
@@ -126,7 +133,6 @@ export class TransferEngine {
             const chunkData = await readChunk(file.handle as FileSystemFileHandle, offset, size);
 
             // Construct Binary Packet: [1B Type][4B Index][Data]
-            // We use DataView for index
             const packetHeader = new Uint8Array(5);
             packetHeader[0] = MSG_TYPE_CHUNK;
             new DataView(packetHeader.buffer).setUint32(1, i, false); // Big endian
@@ -136,17 +142,34 @@ export class TransferEngine {
             packet.set(packetHeader);
             packet.set(chunkData, 5);
 
-            // Backpressure: Wait if buffer is too full
-            if (this.dc.bufferedAmount > HIGH_WATERMARK) {
+            // Wait BEFORE sending if buffer is getting full
+            while (this.dc.bufferedAmount > HIGH_WATERMARK && this.dc.readyState === "open") {
                 await this.waitForDrain();
             }
 
-            this.dc.send(packet);
+            // Try to send with retry on failure
+            try {
+                this.dc.send(packet);
+            } catch (err) {
+                console.warn("[Transfer] Send failed, waiting and retrying...", err);
+                await this.waitForDrain();
+
+                // Retry once after drain
+                if (this.dc.readyState === "open") {
+                    try {
+                        this.dc.send(packet);
+                    } catch (retryErr) {
+                        console.error("[Transfer] Send failed after retry:", retryErr);
+                        useTransferStore.getState().addLog({ type: "error", message: "Failed to send chunk, connection may be unstable" });
+                        return;
+                    }
+                }
+            }
 
             // Update stats
             this.updateStats(size);
 
-            // Update UI Progress via Store (mocking for now, ideally pass callback)
+            // Update UI Progress
             useTransferStore.getState().updateFileProgress(file.name, (offset + size) / file.size * 100);
         }
 
