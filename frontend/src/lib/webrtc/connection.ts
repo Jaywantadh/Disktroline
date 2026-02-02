@@ -10,32 +10,29 @@ export type PeerConnectionEventType =
 export type PeerConnectionEventHandler = (data?: unknown) => void;
 
 // ICE servers configuration (Includes TURN for Mobile/Cross-Device)
-// Using Metered.ca free TURN servers (actively maintained)
+// Using multiple providers for reliability
 const ICE_SERVERS: RTCIceServer[] = [
+    // Google STUN - Highly reliable
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun2.l.google.com:19302" },
+    // Twilio STUN
+    { urls: "stun:global.stun.twilio.com:3478" },
+    // Free TURN servers from various providers
     {
-        urls: "stun:stun.relay.metered.ca:80"
+        urls: [
+            "turn:numb.viagenie.ca:3478",
+            "turn:numb.viagenie.ca:3478?transport=tcp"
+        ],
+        username: "webrtc@live.com",
+        credential: "muazkh"
     },
     {
-        urls: "turn:global.relay.metered.ca:80",
-        username: "e8dd65b92053b6b5f38d4741",
-        credential: "uXLhyp2kW0+q3GQr"
-    },
-    {
-        urls: "turn:global.relay.metered.ca:80?transport=tcp",
-        username: "e8dd65b92053b6b5f38d4741",
-        credential: "uXLhyp2kW0+q3GQr"
-    },
-    {
-        urls: "turn:global.relay.metered.ca:443",
-        username: "e8dd65b92053b6b5f38d4741",
-        credential: "uXLhyp2kW0+q3GQr"
-    },
-    {
-        urls: "turns:global.relay.metered.ca:443?transport=tcp",
-        username: "e8dd65b92053b6b5f38d4741",
-        credential: "uXLhyp2kW0+q3GQr"
+        urls: [
+            "turn:turn.anyfirewall.com:443?transport=tcp"
+        ],
+        username: "webrtc",
+        credential: "webrtc"
     }
 ];
 
