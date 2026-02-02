@@ -254,9 +254,28 @@ export class PeerConnection {
 
         this.pc.onicecandidate = (event) => {
             if (event.candidate) {
-                console.log(`[WebRTC] Generated CANDIDATE (${event.candidate.type})`);
+                const c = event.candidate;
+                console.log(`[WebRTC] Generated CANDIDATE (${c.type}) - ${c.protocol} ${c.address}:${c.port}`);
                 getSignalingClient().sendCandidate(event.candidate);
+            } else {
+                console.log("[WebRTC] ICE gathering complete (null candidate)");
             }
+        };
+
+        // Track ICE gathering state to understand TURN behavior
+        this.pc.onicegatheringstatechange = () => {
+            console.log("[WebRTC] ICE Gathering State:", this.pc?.iceGatheringState);
+        };
+
+        // Capture ICE candidate errors (e.g., TURN auth failures)
+        (this.pc as any).onicecandidateerror = (event: any) => {
+            console.error("[WebRTC] ICE Candidate Error:", {
+                errorCode: event.errorCode,
+                errorText: event.errorText,
+                url: event.url,
+                address: event.address,
+                port: event.port
+            });
         };
 
         this.pc.oniceconnectionstatechange = () => {
@@ -265,7 +284,7 @@ export class PeerConnection {
         };
 
         this.pc.onconnectionstatechange = () => {
-            // console.log("[WebRTC] Connection state:", this.pc?.connectionState);
+            console.log("[WebRTC] Connection state:", this.pc?.connectionState);
             this.updateStateFromConnection();
         };
 
