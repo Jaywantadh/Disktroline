@@ -142,28 +142,28 @@ export class TransferEngine {
             packet.set(packetHeader);
             packet.set(chunkData, 5);
 
-            // Wait BEFORE sending if buffer is getting full
-            while (this.dc.bufferedAmount > HIGH_WATERMARK && this.dc.readyState === "open") {
-                await this.waitForDrain();
-            }
-
-            // Try to send with retry on failure
+            // Try sending with proper error handling for connection drops
             try {
+                // Wait BEFORE sending if buffer is getting full
+                while (this.dc.bufferedAmount > HIGH_WATERMARK && this.dc.readyState === "open") {
+                    await this.waitForDrain();
+                }
+
+                // Check connection before sending
+                if (this.dc.readyState !== "open") {
+                    throw new Error("Connection closed");
+                }
+
                 this.dc.send(packet);
             } catch (err) {
-                console.warn("[Transfer] Send failed, waiting and retrying...", err);
-                await this.waitForDrain();
-
-                // Retry once after drain
-                if (this.dc.readyState === "open") {
-                    try {
-                        this.dc.send(packet);
-                    } catch (retryErr) {
-                        console.error("[Transfer] Send failed after retry:", retryErr);
-                        useTransferStore.getState().addLog({ type: "error", message: "Failed to send chunk, connection may be unstable" });
-                        return;
-                    }
-                }
+                // Connection dropped - exit gracefully
+                console.error("[Transfer] Connection lost during transfer:", err);
+                useTransferStore.getState().addLog({
+                    type: "error",
+                    message: "Connection lost. Please try again with a stable network (mobile data recommended)."
+                });
+                this.state = "error";
+                return;
             }
 
             // Update stats
