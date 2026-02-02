@@ -23,6 +23,11 @@ export type SignalingEventHandler = (data?: unknown) => void;
 
 const SIGNALING_URL = process.env.NEXT_PUBLIC_SIGNALING_URL || "ws://localhost:8080/ws";
 
+// Debug: Log the signaling URL being used
+if (typeof window !== 'undefined') {
+    console.log("[Signaling] Using URL:", SIGNALING_URL);
+}
+
 /**
  * WebSocket client for signaling server communication
  */
