@@ -59,6 +59,26 @@ export default function InitiateStep() {
                     </p>
                 </motion.div>
 
+                {/* WiFi Caution Banner */}
+                <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    className="w-full max-w-md bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 flex items-start gap-3"
+                >
+                    <span className="material-symbols-outlined text-amber-500 text-xl flex-shrink-0 mt-0.5">
+                        warning
+                    </span>
+                    <div className="text-left">
+                        <p className="text-sm text-amber-200 font-medium">
+                            Connection Issues on WiFi?
+                        </p>
+                        <p className="text-xs text-amber-200/70 mt-1">
+                            Some WiFi networks block P2P connections. Use <strong>mobile data</strong> or a <strong>mobile hotspot</strong> for reliable transfers.
+                        </p>
+                    </div>
+                </motion.div>
+
                 {/* Action Buttons */}
                 <motion.div
                     className="flex flex-col sm:flex-row gap-6 w-full max-w-md"

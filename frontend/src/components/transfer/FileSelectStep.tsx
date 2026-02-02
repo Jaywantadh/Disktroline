@@ -193,27 +193,6 @@ export default function FileSelectStep({ sendFiles }: FileSelectStepProps) {
                 <div className="shard absolute top-1/2 left-[80%] w-8 h-16 bg-primary/20 blur-none opacity-40 rotate-[120deg]" />
             </div>
 
-            {/* WiFi Caution Banner */}
-            <div className="relative z-20 mx-6 mt-2">
-                <motion.div
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 flex items-start gap-3"
-                >
-                    <span className="material-symbols-outlined text-amber-500 text-xl flex-shrink-0 mt-0.5">
-                        warning
-                    </span>
-                    <div>
-                        <p className="text-sm text-amber-200 font-medium">
-                            Connection Issues on WiFi?
-                        </p>
-                        <p className="text-xs text-amber-200/70 mt-1">
-                            Some WiFi networks block P2P connections. If transfer fails, switch to <strong>mobile data</strong> or use a <strong>mobile hotspot</strong> for reliable transfers.
-                        </p>
-                    </div>
-                </motion.div>
-            </div>
-
             {/* Main Grid Layout */}
             <div className="relative z-10 grid grid-cols-12 min-h-[calc(100vh-4rem)] w-full p-6 gap-6">
 

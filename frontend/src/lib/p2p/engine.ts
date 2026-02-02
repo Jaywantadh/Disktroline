@@ -252,14 +252,29 @@ export class TransferEngine {
     /**
      * Wait for the data channel buffer to drain below threshold.
      * Uses the onbufferedamountlow event for efficient waiting.
+     * Includes timeout to prevent deadlock if connection drops.
      */
     private waitForDrain(): Promise<void> {
-        return new Promise((resolve) => {
+        return new Promise((resolve, reject) => {
+            // Check if channel is still open
+            if (this.dc.readyState !== "open") {
+                reject(new Error("Data channel closed"));
+                return;
+            }
+
             // Set a low threshold and wait for it
             const lowThreshold = 1024 * 1024; // 1MB
             this.dc.bufferedAmountLowThreshold = lowThreshold;
 
+            // Timeout to prevent infinite waiting (5 seconds)
+            const timeout = setTimeout(() => {
+                this.dc.removeEventListener("bufferedamountlow", handler);
+                console.warn("[Transfer] waitForDrain timed out, continuing anyway");
+                resolve(); // Continue anyway to prevent complete stall
+            }, 5000);
+
             const handler = () => {
+                clearTimeout(timeout);
                 this.dc.removeEventListener("bufferedamountlow", handler);
                 resolve();
             };
@@ -268,6 +283,7 @@ export class TransferEngine {
 
             // Safety check: if already below threshold, resolve immediately
             if (this.dc.bufferedAmount <= lowThreshold) {
+                clearTimeout(timeout);
                 this.dc.removeEventListener("bufferedamountlow", handler);
                 resolve();
             }
