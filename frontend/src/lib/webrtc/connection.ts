@@ -15,11 +15,10 @@ const ICE_SERVERS: RTCIceServer[] = [
     // Google STUN - Highly reliable for basic NAT traversal
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
-    // Your own TURN server (same Cloud Run instance)
-    // Uses TCP which works through firewalls
+    // Your own dedicated TURN server (separate Cloud Run service)
     {
         urls: [
-            "turn:disktroline-signaling-714215775590.asia-south1.run.app:3478?transport=tcp"
+            "turn:disktroline-turn-714215775590.asia-south1.run.app:443?transport=tcp"
         ],
         username: "disktroline",
         credential: "disktroline-secret-2024"
