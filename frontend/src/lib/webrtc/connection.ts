@@ -9,30 +9,20 @@ export type PeerConnectionEventType =
 
 export type PeerConnectionEventHandler = (data?: unknown) => void;
 
-// ICE servers configuration (Includes TURN for Mobile/Cross-Device)
-// Using multiple providers for reliability
+// ICE servers configuration
+// Using Google STUN + Your own TURN server on Cloud Run
 const ICE_SERVERS: RTCIceServer[] = [
-    // Google STUN - Highly reliable
+    // Google STUN - Highly reliable for basic NAT traversal
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
-    { urls: "stun:stun2.l.google.com:19302" },
-    // Twilio STUN
-    { urls: "stun:global.stun.twilio.com:3478" },
-    // Free TURN servers from various providers
+    // Your own TURN server (same Cloud Run instance)
+    // Uses TCP which works through firewalls
     {
         urls: [
-            "turn:numb.viagenie.ca:3478",
-            "turn:numb.viagenie.ca:3478?transport=tcp"
+            "turn:disktroline-signaling-714215775590.asia-south1.run.app:3478?transport=tcp"
         ],
-        username: "webrtc@live.com",
-        credential: "muazkh"
-    },
-    {
-        urls: [
-            "turn:turn.anyfirewall.com:443?transport=tcp"
-        ],
-        username: "webrtc",
-        credential: "webrtc"
+        username: "disktroline",
+        credential: "disktroline-secret-2024"
     }
 ];
 
