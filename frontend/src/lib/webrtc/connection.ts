@@ -227,12 +227,21 @@ export class PeerConnection {
     private createDataChannel(): void {
         if (!this.pc) return;
 
+        // Optimized data channel settings for maximum transfer speed
         this.dataChannel = this.pc.createDataChannel("file-transfer", {
-            ordered: true,
+            ordered: true,           // Ensure chunks arrive in order for file integrity
+            maxRetransmits: 30,      // Limit retries for faster recovery on lossy networks
         });
 
+        // Set binary type for raw ArrayBuffer transfer (faster than blob)
+        this.dataChannel.binaryType = "arraybuffer";
+
+        // Set higher buffer threshold for better throughput (1MB)
+        // This allows more data to be queued before backpressure kicks in
+        this.dataChannel.bufferedAmountLowThreshold = 1024 * 1024; // 1MB
+
         this.setupDataChannelHandlers(this.dataChannel);
-        console.log("[WebRTC] Data channel created");
+        console.log("[WebRTC] Data channel created (optimized for speed)");
     }
 
     private setupEventHandlers(): void {

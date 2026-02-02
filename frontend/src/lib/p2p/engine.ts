@@ -115,6 +115,9 @@ export class TransferEngine {
             return;
         }
 
+        // High watermark - pause sending when buffer exceeds this
+        const HIGH_WATERMARK = 16 * 1024 * 1024; // 16MB buffer before pausing
+
         for (let i = 0; i < totalChunks; i++) {
             const offset = i * chunkSize;
             // Handle last chunk size correctly
@@ -132,6 +135,11 @@ export class TransferEngine {
             const packet = new Uint8Array(5 + chunkData.byteLength);
             packet.set(packetHeader);
             packet.set(chunkData, 5);
+
+            // Backpressure: Wait if buffer is too full
+            if (this.dc.bufferedAmount > HIGH_WATERMARK) {
+                await this.waitForDrain();
+            }
 
             this.dc.send(packet);
 
@@ -239,6 +247,31 @@ export class TransferEngine {
 
     private sendControl(msg: any) {
         this.dc.send(JSON.stringify(msg));
+    }
+
+    /**
+     * Wait for the data channel buffer to drain below threshold.
+     * Uses the onbufferedamountlow event for efficient waiting.
+     */
+    private waitForDrain(): Promise<void> {
+        return new Promise((resolve) => {
+            // Set a low threshold and wait for it
+            const lowThreshold = 1024 * 1024; // 1MB
+            this.dc.bufferedAmountLowThreshold = lowThreshold;
+
+            const handler = () => {
+                this.dc.removeEventListener("bufferedamountlow", handler);
+                resolve();
+            };
+
+            this.dc.addEventListener("bufferedamountlow", handler);
+
+            // Safety check: if already below threshold, resolve immediately
+            if (this.dc.bufferedAmount <= lowThreshold) {
+                this.dc.removeEventListener("bufferedamountlow", handler);
+                resolve();
+            }
+        });
     }
 
     private updateStats(chunkSize: number) {
