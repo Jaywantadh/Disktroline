@@ -47,13 +47,35 @@ func (h *Handler) ServeWS(w http.ResponseWriter, r *http.Request) {
 
 	log.Printf("[Signaling] New WebSocket connection from %s", r.RemoteAddr)
 
-	// Set read deadlocks to allow Ping/Pong to keep alive
+	// Increased timeout for long file transfers (5 minutes)
+	const pongWait = 5 * time.Minute
+
+	// Set read deadlines and pong handler for keepalive
 	conn.SetReadLimit(32768) // 32KB max message size
-	conn.SetReadDeadline(time.Now().Add(60 * time.Second))
+	conn.SetReadDeadline(time.Now().Add(pongWait))
 	conn.SetPongHandler(func(string) error {
-		conn.SetReadDeadline(time.Now().Add(60 * time.Second))
+		conn.SetReadDeadline(time.Now().Add(pongWait))
 		return nil
 	})
+
+	// Start ping sender goroutine to keep connection alive
+	done := make(chan struct{})
+	go func() {
+		ticker := time.NewTicker(30 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ticker.C:
+				if err := conn.WriteControl(websocket.PingMessage, nil, time.Now().Add(10*time.Second)); err != nil {
+					log.Printf("[Signaling] Ping failed: %v", err)
+					return
+				}
+			case <-done:
+				return
+			}
+		}
+	}()
+	defer close(done) // Stop ping sender when connection closes
 
 	for {
 		_, data, err := conn.ReadMessage()
@@ -63,6 +85,9 @@ func (h *Handler) ServeWS(w http.ResponseWriter, r *http.Request) {
 			}
 			break
 		}
+
+		// Reset deadline on any message received
+		conn.SetReadDeadline(time.Now().Add(pongWait))
 
 		var msg Message
 		if err := json.Unmarshal(data, &msg); err != nil {
