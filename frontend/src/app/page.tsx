@@ -432,6 +432,122 @@ export default function HomePage() {
           </div>
         </section>
 
+
+        {/* About the Architect Section */}
+        <section className="w-full py-24 bg-surface-dark/30 border-y border-white/5 relative overflow-hidden">
+          {/* Background decoration */}
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-primary/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-purple-500/5 rounded-full blur-[80px] translate-y-1/3 -translate-x-1/3 pointer-events-none" />
+
+          <div className="max-w-6xl mx-auto px-6 relative z-10">
+            <div className="flex flex-col lg:flex-row gap-16 items-start">
+
+              {/* Left Column: Photo & Identity */}
+              <motion.div
+                className="flex-shrink-0 w-full lg:w-1/3 flex flex-col gap-6"
+                initial={{ opacity: 0, x: -50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+              >
+                <div className="relative group mx-auto lg:mx-0 w-full max-w-sm">
+                  <div className="absolute inset-0 bg-primary/20 rounded-2xl blur-xl group-hover:blur-2xl transition-all duration-500 opacity-50"></div>
+                  <img
+                    src="/jaywant.jpg"
+                    alt="Jaywant Adhau"
+                    className="relative w-full aspect-[3/4] object-cover rounded-2xl border border-white/10 shadow-2xl grayscale hover:grayscale-0 transition-all duration-500"
+                  />
+                  <div className="absolute -bottom-6 -right-6 bg-obsidian border border-primary/30 p-4 rounded-xl shadow-xl backdrop-blur-md hidden md:block">
+                    <span className="text-4xl">👨‍💻</span>
+                  </div>
+                </div>
+
+                <div className="text-center lg:text-left">
+                  <h2 className="text-4xl font-black text-white mb-2">Jaywant Adhau</h2>
+                  <p className="text-primary font-bold tracking-wide uppercase text-sm mb-4">Architect & Founder</p>
+                  <p className="text-muted leading-relaxed text-sm">
+                    I craft products, web solutions, & technology that matters.
+                    Founder of <span className="text-white font-semibold">Disktros Technologies & Solutions</span>.
+                  </p>
+                </div>
+              </motion.div>
+
+              {/* Right Column: Bio & Projects */}
+              <motion.div
+                className="flex-1"
+                initial={{ opacity: 0, x: 50 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.2 }}
+              >
+                <div className="prose prose-invert max-w-none text-lg text-muted/90 mb-16">
+                  <p className="mb-6">
+                    Where others see complexity, I see opportunity. Where others build features, I architect systems that scale.
+                    My journey started with a simple curiosity about how systems communicate and evolved into a relentless pursuit
+                    of building technology that pushes boundaries. Every product I create carries a piece of that original wonder,
+                    the belief that <span className="text-primary/90">elegant code can solve impossible problems.</span>
+                  </p>
+                  <p>
+                    When I'm not architecting distributed systems or debugging network protocols, you'll find me exploring
+                    the intersection of performance and simplicity. Because the best solutions are the ones that feel inevitable in hindsight.
+                  </p>
+                </div>
+
+                <h3 className="text-2xl font-bold text-white mb-8 flex items-center gap-3">
+                  <span className="w-8 h-1 bg-primary rounded-full"></span>
+                  Other Explorations
+                </h3>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Project 1: DisktroByte */}
+                  <a href="https://github.com/Jaywantadh/DisktroByte" target="_blank" rel="noopener noreferrer" className="group">
+                    <motion.div
+                      className="h-full glass-card p-6 rounded-xl border border-white/5 hover:border-primary/50 transition-all duration-300 hover:-translate-y-1 relative overflow-hidden"
+                      whileHover={{ backgroundColor: "rgba(39, 191, 241, 0.05)" }}
+                    >
+                      <div className="flex justify-between items-start mb-4">
+                        <span className="material-symbols-outlined text-4xl text-primary group-hover:scale-110 transition-transform">enhanced_encryption</span>
+                        <span className="material-symbols-outlined text-white/20 -rotate-45 group-hover:text-primary group-hover:rotate-0 transition-all">arrow_outward</span>
+                      </div>
+                      <h4 className="text-xl font-bold text-white mb-2 group-hover:text-primary transition-colors">DisktroByte</h4>
+                      <p className="text-sm text-muted mb-4 line-clamp-3">
+                        Lightweight, high-performance, enterprise-ready P2P distributed file system.
+                        Secure, fast, compressed and decentralized file sharing.
+                      </p>
+                      <div className="flex gap-2 text-xs font-mono text-primary/60">
+                        <span className="px-2 py-1 bg-primary/10 rounded">P2P</span>
+                        <span className="px-2 py-1 bg-primary/10 rounded">Distributed</span>
+                      </div>
+                    </motion.div>
+                  </a>
+
+                  {/* Project 2: Disktronet */}
+                  <a href="https://disktronet-documentation.vercel.app/" target="_blank" rel="noopener noreferrer" className="group">
+                    <motion.div
+                      className="h-full glass-card p-6 rounded-xl border border-white/5 hover:border-green-400/50 transition-all duration-300 hover:-translate-y-1 relative overflow-hidden"
+                      whileHover={{ backgroundColor: "rgba(74, 222, 128, 0.05)" }}
+                    >
+                      <div className="flex justify-between items-start mb-4">
+                        <span className="material-symbols-outlined text-4xl text-green-400 group-hover:scale-110 transition-transform">hub</span>
+                        <span className="material-symbols-outlined text-white/20 -rotate-45 group-hover:text-green-400 group-hover:rotate-0 transition-all">arrow_outward</span>
+                      </div>
+                      <h4 className="text-xl font-bold text-white mb-2 group-hover:text-green-400 transition-colors">Disktronet</h4>
+                      <p className="text-sm text-muted mb-4 line-clamp-3">
+                        Modular P2P connectivity toolkit. Provides identity, discovery, transport orchestration,
+                        NAT traversal, and relay capabilities.
+                      </p>
+                      <div className="flex gap-2 text-xs font-mono text-green-400/60">
+                        <span className="px-2 py-1 bg-green-400/10 rounded">Toolkit</span>
+                        <span className="px-2 py-1 bg-green-400/10 rounded">Protocol</span>
+                      </div>
+                    </motion.div>
+                  </a>
+                </div>
+
+              </motion.div>
+            </div>
+          </div>
+        </section>
+
         {/* Simple CTA before footer */}
         <section className="w-full py-20">
           <div className="max-w-4xl mx-auto px-6 text-center">
