@@ -59,22 +59,27 @@ export default function InitiateStep() {
                     </p>
                 </motion.div>
 
-                {/* WiFi Caution Banner */}
+                {/* Network Tips Banner */}
                 <motion.div
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ delay: 0.3 }}
-                    className="w-full max-w-md bg-amber-500/10 border border-amber-500/30 rounded-lg px-4 py-3 flex items-start gap-3"
+                    className="w-full max-w-md bg-primary/10 border border-primary/30 rounded-lg px-4 py-3 flex items-start gap-3"
                 >
-                    <span className="material-symbols-outlined text-amber-500 text-xl flex-shrink-0 mt-0.5">
-                        warning
+                    <span className="material-symbols-outlined text-primary text-xl flex-shrink-0 mt-0.5">
+                        tips_and_updates
                     </span>
                     <div className="text-left">
-                        <p className="text-sm text-amber-200 font-medium">
-                            Connection Issues on WiFi?
+                        <p className="text-sm text-white font-medium">
+                            For Best Results
                         </p>
-                        <p className="text-xs text-amber-200/70 mt-1">
-                            Some WiFi networks block P2P connections. Use <strong>mobile data</strong> or a <strong>mobile hotspot</strong> for reliable transfers.
+                        <p className="text-xs text-white/70 mt-1">
+                            Both devices should be on the <strong>same network</strong> (same WiFi or both on mobile data).
+                            Mixing WiFi and mobile data may cause connection issues.
+                        </p>
+                        <p className="text-xs text-primary/80 mt-2 flex items-center gap-1">
+                            <span className="material-symbols-outlined text-sm">lightbulb</span>
+                            <strong>Tip:</strong> Use your phone&apos;s hotspot and connect your PC to it!
                         </p>
                     </div>
                 </motion.div>
