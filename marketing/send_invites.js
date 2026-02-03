@@ -19,23 +19,17 @@ const path = require('path');
 
 // --- 🔧 CONFIGURATION (EDIT THIS) ---
 const SMTP_CONFIG = {
-    // Example for Gmail (use App Password):
-    service: 'gmail',
+    host: 'smtp.gmail.com',
+    port: 587,
+    secure: false, // true for 465, false for other ports
     auth: {
-        user: 'your-email@gmail.com',
-        pass: 'your-app-password'
+        user: 'adhaujaywant@gmail.com',
+        pass: 'yyvgapfupehsrpzf'
     }
-    // Or for custom SMTP:
-    // host: 'smtp.example.com',
-    // port: 587,
-    // secure: false,
-    // auth: { ... }
 };
 
 const TESTERS = [
-    'tester1@example.com',
-    'tester2@example.com',
-    // Add more emails here
+    // 'tester@example.com', // Add emails here
 ];
 
 const SUBJECT_LINE = "You're Invited: Experience the Future of Transfer";
@@ -63,7 +57,7 @@ async function sendInvites() {
         for (const email of TESTERS) {
             try {
                 const info = await transporter.sendMail({
-                    from: '"Disktroline Team" <no-reply@disktroline.com>', // Update this sender name/email
+                    from: '"Disktroline Team" <noreply@disktroline.com>',
                     to: email,
                     subject: SUBJECT_LINE,
                     html: htmlContent,
