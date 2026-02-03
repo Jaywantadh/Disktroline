@@ -19,7 +19,8 @@ interface FileHeader {
 const MSG_TYPE_CHUNK = 0x01; // Binary message starts with this byte
 
 export class TransferEngine {
-    private dc: RTCDataChannel;
+    private dataChannels: RTCDataChannel[];
+    private primaryDc: RTCDataChannel; // First channel for control messages
     private state: TransferState = "idle";
     private queue: SelectedFile[] = [];
     private currentFile: SelectedFile | null = null;
@@ -34,21 +35,28 @@ export class TransferEngine {
     private lastStatUpdate = 0;
     private totalTransferredBytes = 0;
 
-    constructor(dc: RTCDataChannel) {
-        this.dc = dc;
+    constructor(dataChannels: RTCDataChannel[]) {
+        if (dataChannels.length === 0) {
+            throw new Error("TransferEngine requires at least one data channel");
+        }
+        this.dataChannels = dataChannels;
+        this.primaryDc = dataChannels[0];
         this.setupHandlers();
         initIntegrity().catch(console.error); // Ensure WASM is ready
     }
 
     private setupHandlers() {
-        this.dc.onmessage = async (event) => {
-            const { data } = event;
-            if (typeof data === "string") {
-                this.handleControlMessage(JSON.parse(data));
-            } else if (data instanceof ArrayBuffer) {
-                await this.handleBinaryMessage(data);
-            }
-        };
+        // Attach message handler to ALL channels (chunks may arrive on any channel)
+        for (const dc of this.dataChannels) {
+            dc.onmessage = async (event) => {
+                const { data } = event;
+                if (typeof data === "string") {
+                    this.handleControlMessage(JSON.parse(data));
+                } else if (data instanceof ArrayBuffer) {
+                    await this.handleBinaryMessage(data);
+                }
+            };
+        }
     }
 
     // --- SENDER LOGIC ---
@@ -115,13 +123,17 @@ export class TransferEngine {
             return;
         }
 
-        // Lower watermark to prevent queue overflow (browsers typically have 16MB limit)
+        // Lower watermark to prevent queue overflow (per channel)
         const HIGH_WATERMARK = 4 * 1024 * 1024; // 4MB - leave room for overhead
 
         for (let i = 0; i < totalChunks; i++) {
-            // Check if connection is still open
-            if (this.dc.readyState !== "open") {
-                console.error("[Transfer] Data channel closed during transfer");
+            // Round-robin: distribute chunks across channels
+            const channelIndex = i % this.dataChannels.length;
+            const channel = this.dataChannels[channelIndex];
+
+            // Check if any channel is still open
+            if (!this.anyChannelOpen()) {
+                console.error("[Transfer] All data channels closed during transfer");
                 useTransferStore.getState().addLog({ type: "error", message: "Connection lost during transfer" });
                 return;
             }
@@ -144,17 +156,17 @@ export class TransferEngine {
 
             // Try sending with proper error handling for connection drops
             try {
-                // Wait BEFORE sending if buffer is getting full
-                while (this.dc.bufferedAmount > HIGH_WATERMARK && this.dc.readyState === "open") {
-                    await this.waitForDrain();
+                // Wait BEFORE sending if THIS channel's buffer is getting full
+                while (channel.bufferedAmount > HIGH_WATERMARK && channel.readyState === "open") {
+                    await this.waitForDrain(channel);
                 }
 
                 // Check connection before sending
-                if (this.dc.readyState !== "open") {
-                    throw new Error("Connection closed");
+                if (channel.readyState !== "open") {
+                    throw new Error(`Channel ${channelIndex} closed`);
                 }
 
-                this.dc.send(packet);
+                channel.send(packet);
             } catch (err) {
                 // Connection dropped - exit gracefully
                 console.error("[Transfer] Connection lost during transfer:", err);
@@ -181,6 +193,13 @@ export class TransferEngine {
 
         // Proceed to next file after small delay
         setTimeout(() => this.processQueue(), 50);
+    }
+
+    /**
+     * Check if any data channel is still open
+     */
+    private anyChannelOpen(): boolean {
+        return this.dataChannels.some(dc => dc.readyState === "open");
     }
 
     // --- RECEIVER LOGIC ---
@@ -269,45 +288,48 @@ export class TransferEngine {
     }
 
     private sendControl(msg: any) {
-        this.dc.send(JSON.stringify(msg));
+        // Send control messages on primary channel only
+        if (this.primaryDc.readyState === "open") {
+            this.primaryDc.send(JSON.stringify(msg));
+        }
     }
 
     /**
-     * Wait for the data channel buffer to drain below threshold.
+     * Wait for the specified data channel buffer to drain below threshold.
      * Uses the onbufferedamountlow event for efficient waiting.
      * Includes timeout to prevent deadlock if connection drops.
      */
-    private waitForDrain(): Promise<void> {
+    private waitForDrain(channel: RTCDataChannel): Promise<void> {
         return new Promise((resolve, reject) => {
             // Check if channel is still open
-            if (this.dc.readyState !== "open") {
+            if (channel.readyState !== "open") {
                 reject(new Error("Data channel closed"));
                 return;
             }
 
             // Set a low threshold and wait for it
             const lowThreshold = 1024 * 1024; // 1MB
-            this.dc.bufferedAmountLowThreshold = lowThreshold;
+            channel.bufferedAmountLowThreshold = lowThreshold;
 
             // Timeout to prevent infinite waiting (5 seconds)
             const timeout = setTimeout(() => {
-                this.dc.removeEventListener("bufferedamountlow", handler);
+                channel.removeEventListener("bufferedamountlow", handler);
                 console.warn("[Transfer] waitForDrain timed out, continuing anyway");
                 resolve(); // Continue anyway to prevent complete stall
             }, 5000);
 
             const handler = () => {
                 clearTimeout(timeout);
-                this.dc.removeEventListener("bufferedamountlow", handler);
+                channel.removeEventListener("bufferedamountlow", handler);
                 resolve();
             };
 
-            this.dc.addEventListener("bufferedamountlow", handler);
+            channel.addEventListener("bufferedamountlow", handler);
 
             // Safety check: if already below threshold, resolve immediately
-            if (this.dc.bufferedAmount <= lowThreshold) {
+            if (channel.bufferedAmount <= lowThreshold) {
                 clearTimeout(timeout);
-                this.dc.removeEventListener("bufferedamountlow", handler);
+                channel.removeEventListener("bufferedamountlow", handler);
                 resolve();
             }
         });

@@ -28,9 +28,13 @@ const ICE_SERVERS: RTCIceServer[] = [
 /**
  * WebRTC PeerConnection wrapper for P2P file transfer
  */
+// Number of parallel data channels for faster transfers
+const CHANNEL_COUNT = 4;
+
 export class PeerConnection {
     private pc: RTCPeerConnection | null = null;
-    private dataChannel: RTCDataChannel | null = null;
+    private dataChannels: RTCDataChannel[] = [];
+    private openChannelCount = 0;
     private eventHandlers: Map<PeerConnectionEventType, PeerConnectionEventHandler[]> = new Map();
     private state: ConnectionState = "new";
     private isSender: boolean;
@@ -177,8 +181,18 @@ export class PeerConnection {
     /**
      * Get the data channel for file transfer
      */
+    /**
+     * Get all data channels for parallel transfer
+     */
+    getDataChannels(): RTCDataChannel[] {
+        return this.dataChannels;
+    }
+
+    /**
+     * Get primary channel (for backward compatibility)
+     */
     getDataChannel(): RTCDataChannel | null {
-        return this.dataChannel;
+        return this.dataChannels[0] || null;
     }
 
     /**
@@ -192,7 +206,8 @@ export class PeerConnection {
      * Check if connected
      */
     isConnected(): boolean {
-        return this.state === "connected" && this.dataChannel?.readyState === "open";
+        return this.state === "connected" && this.dataChannels.length > 0 &&
+            this.dataChannels.every(dc => dc.readyState === "open");
     }
 
     /**
@@ -211,10 +226,12 @@ export class PeerConnection {
     close(): void {
         this.cleanupSignalingHandlers();
 
-        if (this.dataChannel) {
-            this.dataChannel.close();
-            this.dataChannel = null;
+        // Close all data channels
+        for (const dc of this.dataChannels) {
+            dc.close();
         }
+        this.dataChannels = [];
+        this.openChannelCount = 0;
         if (this.pc) {
             this.pc.close();
             this.pc = null;
@@ -227,21 +244,25 @@ export class PeerConnection {
     private createDataChannel(): void {
         if (!this.pc) return;
 
-        // Optimized data channel settings for maximum transfer speed
-        this.dataChannel = this.pc.createDataChannel("file-transfer", {
-            ordered: true,           // Ensure chunks arrive in order for file integrity
-            maxRetransmits: 30,      // Limit retries for faster recovery on lossy networks
-        });
+        // Create multiple parallel data channels for faster transfers
+        for (let i = 0; i < CHANNEL_COUNT; i++) {
+            const channelName = `file-transfer-${i}`;
+            const channel = this.pc.createDataChannel(channelName, {
+                ordered: true,           // Ensure chunks arrive in order for file integrity
+                maxRetransmits: 30,      // Limit retries for faster recovery on lossy networks
+            });
 
-        // Set binary type for raw ArrayBuffer transfer (faster than blob)
-        this.dataChannel.binaryType = "arraybuffer";
+            // Set binary type for raw ArrayBuffer transfer (faster than blob)
+            channel.binaryType = "arraybuffer";
 
-        // Set higher buffer threshold for better throughput (1MB)
-        // This allows more data to be queued before backpressure kicks in
-        this.dataChannel.bufferedAmountLowThreshold = 1024 * 1024; // 1MB
+            // Set higher buffer threshold for better throughput (1MB per channel)
+            channel.bufferedAmountLowThreshold = 1024 * 1024; // 1MB
 
-        this.setupDataChannelHandlers(this.dataChannel);
-        console.log("[WebRTC] Data channel created (optimized for speed)");
+            this.setupDataChannelHandlers(channel, i);
+            this.dataChannels.push(channel);
+        }
+
+        console.log(`[WebRTC] Created ${CHANNEL_COUNT} parallel data channels`);
     }
 
     private setupEventHandlers(): void {
@@ -283,34 +304,51 @@ export class PeerConnection {
             this.updateStateFromConnection();
         };
 
-        // Receiver gets data channel from sender
+        // Receiver gets data channels from sender (one by one)
         this.pc.ondatachannel = (event) => {
-            console.log("[WebRTC] Received data channel");
-            this.dataChannel = event.channel;
-            this.setupDataChannelHandlers(this.dataChannel);
-            this.emit("datachannel", this.dataChannel);
+            const channel = event.channel;
+            const channelIndex = this.dataChannels.length;
+            console.log(`[WebRTC] Received data channel ${channelIndex}: ${channel.label}`);
+
+            channel.binaryType = "arraybuffer";
+            channel.bufferedAmountLowThreshold = 1024 * 1024; // 1MB
+
+            this.dataChannels.push(channel);
+            this.setupDataChannelHandlers(channel, channelIndex);
+
+            // Emit event for each channel (engine will use all of them)
+            this.emit("datachannel", this.dataChannels);
         };
     }
 
-    private setupDataChannelHandlers(dc: RTCDataChannel): void {
+    private setupDataChannelHandlers(dc: RTCDataChannel, channelIndex: number): void {
         dc.onopen = () => {
-            console.log("[WebRTC] Data channel opened");
-            this.setState("connected");
+            this.openChannelCount++;
+            console.log(`[WebRTC] Data channel ${channelIndex} opened (${this.openChannelCount}/${CHANNEL_COUNT})`);
+
+            // Only set connected when ALL channels are open
+            if (this.openChannelCount >= CHANNEL_COUNT) {
+                this.setState("connected");
+                console.log("[WebRTC] All parallel channels connected");
+            }
         };
 
         dc.onclose = () => {
-            console.log("[WebRTC] Data channel closed");
-            this.setState("disconnected");
+            this.openChannelCount--;
+            console.log(`[WebRTC] Data channel ${channelIndex} closed`);
+            if (this.openChannelCount === 0) {
+                this.setState("disconnected");
+            }
         };
 
         dc.onerror = (error: any) => {
             // Check if error is actually a closure or "The user-agent is closing this channel"
             const msg = error.message || "";
             if (msg.includes("closing") || msg.includes("closed") || error.error?.message?.includes("closing")) {
-                console.warn("[WebRTC] Data channel closing (expected):", msg);
+                console.warn(`[WebRTC] Data channel ${channelIndex} closing (expected):`, msg);
                 return;
             }
-            console.error("[WebRTC] Data channel error:", error);
+            console.error(`[WebRTC] Data channel ${channelIndex} error:`, error);
             this.emit("error", error);
         };
     }

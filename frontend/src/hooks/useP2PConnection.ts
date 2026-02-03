@@ -54,20 +54,33 @@ export function useP2PConnection() {
 
     // Initialize Transfer Engine
     const initTransferEngine = useCallback((pc: PeerConnection) => {
-        const dc = pc.getDataChannel();
-        if (dc) {
-            if (dc.readyState === "open") {
-                console.log("[P2P] Initializing Transfer Engine with active DataChannel");
-                transferEngineRef.current = new TransferEngine(dc);
-            } else {
-                console.log("[P2P] Waiting for DataChannel to open...");
+        const channels = pc.getDataChannels();
+        const primaryChannel = channels[0];
+
+        if (channels.length === 0) {
+            console.error("[P2P] No DataChannels found!");
+            return;
+        }
+
+        // Check if all channels are ready
+        const allOpen = channels.every(dc => dc.readyState === "open");
+
+        if (allOpen) {
+            console.log(`[P2P] Initializing Transfer Engine with ${channels.length} parallel channels`);
+            transferEngineRef.current = new TransferEngine(channels);
+        } else if (primaryChannel) {
+            console.log("[P2P] Waiting for DataChannels to open...");
+            // Wait for all channels to open before initializing
+            let openCount = 0;
+            channels.forEach(dc => {
                 dc.onopen = () => {
-                    console.log("[P2P] DataChannel opened, engine init");
-                    transferEngineRef.current = new TransferEngine(dc);
+                    openCount++;
+                    if (openCount === channels.length) {
+                        console.log(`[P2P] All ${channels.length} channels opened, engine init`);
+                        transferEngineRef.current = new TransferEngine(channels);
+                    }
                 };
-            }
-        } else {
-            console.error("[P2P] No DataChannel found!");
+            });
         }
     }, []);
 
