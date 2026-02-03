@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description: "Browser-based, zero-server-storage, P2P file/folder transfer with end-to-end encryption",
   keywords: ["P2P", "file transfer", "WebRTC", "encryption", "zero-knowledge"],
   icons: {
-    icon: '/icon.svg',
+    icon: '/disktros logo.svg',
   },
 };
 
