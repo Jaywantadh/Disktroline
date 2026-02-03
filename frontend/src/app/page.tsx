@@ -100,31 +100,6 @@ export default function HomePage() {
                   Start Transfer
                 </motion.button>
               </Link>
-              <motion.button
-                className="flex items-center justify-center rounded-lg h-14 px-10 bg-white/10 backdrop-blur-sm text-white border border-white/20 text-base font-bold hover:bg-white/20 transition-all gap-2"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <span className="material-symbols-outlined text-[22px]">person_add</span>
-                Sign Up
-              </motion.button>
-            </motion.div>
-
-            {/* Scroll Indicator */}
-            <motion.div
-              className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/50"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.6 }}
-            >
-              <span className="text-xs uppercase tracking-widest">Scroll</span>
-              <motion.span
-                className="material-symbols-outlined text-[20px]"
-                animate={{ y: [0, 8, 0] }}
-                transition={{ duration: 1.5, repeat: Infinity }}
-              >
-                keyboard_arrow_down
-              </motion.span>
             </motion.div>
           </div>
         </section>
