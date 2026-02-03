@@ -94,6 +94,9 @@ export function detectCapabilities(): DeviceCapabilities {
 /**
  * Get optimal transfer settings based on device capabilities
  */
+/**
+ * Get optimal transfer settings based on device capabilities
+ */
 export function getTransferSettings(): TransferSettings {
     if (cachedSettings) {
         return cachedSettings;
@@ -101,25 +104,18 @@ export function getTransferSettings(): TransferSettings {
 
     const caps = detectCapabilities();
 
-    // Default: High performance settings
+    // FORCE MAX PERFORMANCE (User Request)
+    // "Remove rate limiter. Keep everything else at maximum output."
     let channelCount = 8;
     let chunkSize = 32 * 1024 * 1024; // 32MB
-    let useCompression = true;
 
-    // Adaptive settings for low-end mobile devices
+    // Compression is still adaptive because it's CPU intensive
+    // (User said "Only unable and disable the compression feature")
+    let useCompression = !caps.isLowEnd;
+
+    // Log if we are forcing max settings despite low-end device
     if (caps.isLowEnd) {
-        channelCount = 4;  // Reduce channels
-        chunkSize = 16 * 1024 * 1024; // 16MB
-        useCompression = false; // Skip compression to save CPU
-        console.log('[DeviceCapabilities] Low-end device detected, using reduced settings');
-    }
-
-    // Further reduce for very low RAM (<2GB)
-    if (caps.memory < 2) {
-        channelCount = 2;
-        chunkSize = 8 * 1024 * 1024; // 8MB
-        useCompression = false;
-        console.log('[DeviceCapabilities] Very low RAM detected, using minimal settings');
+        console.log('[DeviceCapabilities] Low-end device detected but FORCING MAX PERFORMANCE');
     }
 
     cachedSettings = {
@@ -128,7 +124,7 @@ export function getTransferSettings(): TransferSettings {
         useCompression,
     };
 
-    console.log('[DeviceCapabilities] Transfer settings:', cachedSettings);
+    console.log('[DeviceCapabilities] Transfer settings (MAX PERFORMANCE):', cachedSettings);
     return cachedSettings;
 }
 
