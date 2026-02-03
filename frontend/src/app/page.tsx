@@ -456,9 +456,7 @@ export default function HomePage() {
                     alt="Jaywant Adhau"
                     className="relative w-full aspect-[3/4] object-cover rounded-2xl border border-white/10 shadow-2xl grayscale hover:grayscale-0 transition-all duration-500"
                   />
-                  <div className="absolute -bottom-6 -right-6 bg-obsidian border border-primary/30 p-4 rounded-xl shadow-xl backdrop-blur-md hidden md:block">
-                    <span className="text-4xl">👨‍💻</span>
-                  </div>
+
                 </div>
 
                 <div className="text-center lg:text-left">
