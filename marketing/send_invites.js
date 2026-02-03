@@ -29,19 +29,7 @@ const SMTP_CONFIG = {
 };
 
 const TESTERS = [
-    'jvibhor74@gmail.com',
-    'agileshiyar1@gmail.com',
-    'mukulganorkar12@gmail.com',
-    'gauravjha0094@gmail.com',
-    'Jiteshvarade1@gmail.com',
-    'acvenom77@gmail.com',
-    'atharvghate12@gmail.com',
-    'atharav1@gmail.com',
-    'xdxchh8@gmail.com',
-    'nalinips013@gmail.com',
-    'aryamarar2004a@gmail.com',
-    'jayesh.kahate55@gmail.com',
-    'jayshreeadhau19674@gmail.com'
+    'gunjanrajurkar11@gmail.com'
 ];
 
 const SUBJECT_LINE = "You're Invited: Experience the Future of Transfer";

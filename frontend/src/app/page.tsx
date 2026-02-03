@@ -491,6 +491,22 @@ export default function HomePage() {
                     I craft products, web solutions, & technology that matters.
                     Founder of <span className="text-white font-semibold">Disktros Technologies & Solutions</span>.
                   </p>
+
+                  <div className="mt-8">
+                    <a href="https://jaywant.vercel.app/" target="_blank" rel="noopener noreferrer">
+                      <motion.button
+                        className="w-full group relative overflow-hidden rounded-xl bg-gradient-to-r from-primary to-blue-600 p-[1px] shadow-[0_0_20px_rgba(39,191,241,0.3)] hover:shadow-[0_0_40px_rgba(39,191,241,0.6)] transition-all duration-300"
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                      >
+                        <span className="absolute inset-[-1000%] animate-[spin_2s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
+                        <div className="relative flex items-center justify-center gap-2 h-full bg-obsidian rounded-xl px-6 py-3 hover:bg-obsidian/90 transition-colors">
+                          <span className="text-white font-bold group-hover:text-primary transition-colors">View Portfolio</span>
+                          <span className="material-symbols-outlined text-white group-hover:translate-x-1 group-hover:text-primary transition-all">arrow_forward</span>
+                        </div>
+                      </motion.button>
+                    </a>
+                  </div>
                 </div>
               </motion.div>
 
