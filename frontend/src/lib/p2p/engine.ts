@@ -2,6 +2,7 @@ import { calculateChunkSize, calculateTotalChunks, ChunkMetadata } from "./chunk
 import { computeChunkHash, computeMerkleRoot, initIntegrity } from "./integrity";
 import { readChunk } from "./fileReader";
 import { SelectedFile, useTransferStore } from "../store/transferStore";
+import { compressData, decompressData, preloadCompression } from "../utils/compression";
 
 type TransferState = "idle" | "sending" | "receiving" | "completed" | "error";
 
@@ -43,6 +44,7 @@ export class TransferEngine {
         this.primaryDc = dataChannels[0];
         this.setupHandlers();
         initIntegrity().catch(console.error); // Ensure WASM is ready
+        preloadCompression().catch(console.error); // Preload LZ4 library
     }
 
     private setupHandlers() {
@@ -142,7 +144,15 @@ export class TransferEngine {
             // Handle last chunk size correctly
             const size = Math.min(chunkSize, file.size - offset);
 
-            const chunkData = await readChunk(file.handle as FileSystemFileHandle, offset, size);
+            const rawChunkData = await readChunk(file.handle as FileSystemFileHandle, offset, size);
+
+            // Compress data if applicable (using LZ4)
+            const { data: chunkData, isCompressed } = await compressData(rawChunkData, file.type);
+
+            if (isCompressed) {
+                // If compressed, we can potentially send more data in the next tick
+                // No specific action needed here, but good for debugging/metrics
+            }
 
             // Construct Binary Packet: [1B Type][4B Index][Data]
             const packetHeader = new Uint8Array(5);
@@ -178,8 +188,8 @@ export class TransferEngine {
                 return;
             }
 
-            // Update stats
-            this.updateStats(size);
+            // Update stats (use original size for progress)
+            this.updateStats(rawChunkData.byteLength);
 
             // Update UI Progress
             useTransferStore.getState().updateFileProgress(file.name, (offset + size) / file.size * 100);
@@ -219,6 +229,7 @@ export class TransferEngine {
 
                 useTransferStore.getState().setStep("transferring"); // Ensure UI is valid
                 useTransferStore.getState().addLog({ type: "info", message: `Receiving: ${this.currentFileHeader?.name}` });
+                useTransferStore.getState().updateFileProgress(this.currentFileHeader?.name || "", 0); // Added this line
 
                 // Update Total Size on Receiver (Accumulate)
                 const currentStats = useTransferStore.getState().stats;

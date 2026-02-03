@@ -25,11 +25,13 @@ const ICE_SERVERS: RTCIceServer[] = [
     }
 ];
 
+import { getChannelCount } from '../utils/deviceCapabilities';
+
 /**
  * WebRTC PeerConnection wrapper for P2P file transfer
  */
-// Number of parallel data channels for faster transfers
-const CHANNEL_COUNT = 4;
+// Get channel count from device capabilities (8 for normal, 4 for low-end)
+const CHANNEL_COUNT = getChannelCount();
 
 export class PeerConnection {
     private pc: RTCPeerConnection | null = null;

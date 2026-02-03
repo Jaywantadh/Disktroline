@@ -5,8 +5,10 @@
  * Where S is total file size.
  */
 
+import { getChunkSize } from '../utils/deviceCapabilities';
+
 export const MIN_CHUNK_SIZE = 64 * 1024;        // 64 KB
-export const MAX_CHUNK_SIZE = 16 * 1024 * 1024; // 16 MB
+export const MAX_CHUNK_SIZE = getChunkSize();   // Adaptive (16-32 MB)
 export const TARGET_CHUNK_COUNT = 1000;
 
 /**
@@ -16,10 +18,10 @@ export const TARGET_CHUNK_COUNT = 1000;
  */
 export function calculateChunkSize(totalSize: number): number {
     if (totalSize === 0) return MIN_CHUNK_SIZE;
-    
+
     // Calculate raw chunk size based on target count
     const rawSize = Math.floor(totalSize / TARGET_CHUNK_COUNT);
-    
+
     // Clamp between min and max
     return Math.min(MAX_CHUNK_SIZE, Math.max(MIN_CHUNK_SIZE, rawSize));
 }
