@@ -29,7 +29,7 @@ const SMTP_CONFIG = {
 };
 
 const TESTERS = [
-    // 'tester@example.com', // Add emails here
+    'jaywantadhau16003@gmail.com',
 ];
 
 const SUBJECT_LINE = "You're Invited: Experience the Future of Transfer";
