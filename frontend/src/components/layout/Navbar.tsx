@@ -55,16 +55,7 @@ export default function Navbar() {
 
                 {/* Actions */}
                 <div className="flex items-center gap-3">
-                    <button className="hidden md:flex px-4 py-2 text-sm font-bold text-white hover:text-primary transition-colors">
-                        Log In
-                    </button>
-                    <motion.button
-                        className="flex items-center justify-center rounded-lg h-9 px-5 bg-primary text-obsidian text-sm font-bold hover:bg-opacity-90 transition-all shadow-[0_0_15px_rgba(39,191,241,0.4)]"
-                        whileHover={{ scale: 1.05 }}
-                        whileTap={{ scale: 0.95 }}
-                    >
-                        Go Pro
-                    </motion.button>
+
 
                     {/* Mobile Menu Button */}
                     <button className="md:hidden text-white p-2">
