@@ -462,8 +462,33 @@ export default function HomePage() {
                 </div>
 
                 <div className="text-center lg:text-left">
+                  <p className="text-red-500/90 font-mono text-[10px] md:text-xs font-black uppercase tracking-widest mb-1 animate-pulse">
+                    The Motherf*cker broke ass loner who built this system
+                  </p>
                   <h2 className="text-4xl font-black text-white mb-2">Jaywant Adhau</h2>
-                  <p className="text-primary font-bold tracking-wide uppercase text-sm mb-4">Architect & Founder</p>
+                  <p className="text-primary font-bold tracking-wide uppercase text-sm mb-6">Architect & Founder</p>
+
+                  {/* Comical Status Box */}
+                  <div className="mb-6 p-4 bg-obsidian/80 border border-white/10 rounded-xl relative overflow-hidden group hover:border-pink-500/50 transition-all shadow-lg mx-auto lg:mx-0 max-w-sm">
+                    <div className="flex items-start gap-4 text-left">
+                      <span className="text-3xl grayscale group-hover:grayscale-0 transition-all">🥀</span>
+                      <div>
+                        <h4 className="text-white text-xs font-bold uppercase mb-1 flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-red-500 animate-ping" />
+                          Critical System Alert
+                        </h4>
+                        <p className="text-sm text-gray-400 leading-snug">
+                          This architect is <strong className="text-white">Single</strong> and urgently needs:
+                          <ul className="list-disc list-inside mt-2 text-xs font-mono space-y-1">
+                            <li className="text-green-400">A Job (Server bills &gt; Bank balance)</li>
+                            <li className="text-pink-400">A Love Partner (I need a life)</li>
+                            <li className="text-white font-bold italic opacity-60">...Accepting Both immediately.</li>
+                          </ul>
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
                   <p className="text-muted leading-relaxed text-sm">
                     I craft products, web solutions, & technology that matters.
                     Founder of <span className="text-white font-semibold">Disktros Technologies & Solutions</span>.
