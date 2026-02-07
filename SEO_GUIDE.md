@@ -6,9 +6,9 @@ You have successfully implemented the **Technical SEO** foundation (Sitemap, Rob
 
 1.  **Google Search Console (GSC)**
     *   Go to [search.google.com/search-console](https://search.google.com/search-console).
-    *   Add Property: `https://disktroline.com`.
+    *   Add Property: `https://disktroline.vercel.app`.
     *   Verify ownership (usually by adding a DNS TXT record or uploading a file).
-    *   **Crucial:** Go to "Sitemaps" and submit `https://disktroline.com/sitemap.xml`. This tells Google to index your new changes immediately.
+    *   **Crucial:** Go to "Sitemaps" and submit `https://disktroline.vercel.app/sitemap.xml`. This tells Google to index your new changes immediately.
 
 2.  **Bing Webmaster Tools**
     *   Go to [bing.com/webmasters](https://www.bing.com/webmasters).

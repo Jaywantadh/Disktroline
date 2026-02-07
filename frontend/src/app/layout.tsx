@@ -16,7 +16,7 @@ const firaCode = Fira_Code({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://disktroline.com'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://disktroline.vercel.app'),
   title: {
     default: "Disktroline - Secure P2P Direct File Transfer",
     template: "%s | Disktroline"
@@ -36,7 +36,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Disktroline - The Future of File Transfer",
     description: "Send unlimited files directly between devices effectively instantly. No servers, no storage, just pure speed.",
-    url: 'https://disktroline.com',
+    url: 'https://disktroline.vercel.app',
     siteName: 'Disktroline',
     images: [
       {
