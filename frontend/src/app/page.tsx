@@ -29,8 +29,31 @@ const features = [
 ];
 
 export default function HomePage() {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Disktroline",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free P2P file transfer directly between browsers. No servers, no storage, just speed.",
+    "author": {
+      "@type": "Person",
+      "name": "Jaywant Adhau",
+      "url": "https://jaywant.vercel.app/"
+    }
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
       <main className="flex flex-col items-center w-full">
         {/* Hero Section with GIF Background */}
         <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden">
