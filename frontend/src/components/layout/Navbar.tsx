@@ -28,7 +28,7 @@ export default function Navbar() {
                         <span className="material-symbols-outlined text-[32px]">hub</span>
                     </motion.div>
                     <h1 className="text-xl font-bold tracking-tight group-hover:text-primary transition-colors">
-                        Disktroline
+                        Line
                     </h1>
                 </Link>
 

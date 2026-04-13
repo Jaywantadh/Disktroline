@@ -18,32 +18,32 @@ const firaCode = Fira_Code({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || 'https://disktroline.vercel.app'),
   title: {
-    default: "Disktroline - Secure P2P Direct File Transfer",
-    template: "%s | Disktroline"
+    default: "Line - Secure P2P Direct File Transfer",
+    template: "%s | Line"
   },
   description: "Free, unlimited, browser-based P2P file transfer. No file size limits, end-to-end encryption, and no server storage. The fastest way to share files directly.",
   keywords: [
     "P2P file transfer", "encrypted file sharing", "unlimited file share",
     "WebRTC", "direct transfer", "secure file share", "no cloud storage",
-    "browser peer-to-peer", "free large file transfer", "Disktroline", "Jaywant Adhau"
+    "browser peer-to-peer", "free large file transfer", "Line", "Jaywant Adhau"
   ],
   authors: [{ name: "Jaywant Adhau", url: "https://jaywant.vercel.app/" }],
   creator: "Jaywant Adhau",
-  publisher: "Disktros Technologies & Solutions",
+  publisher: "Line Technologies",
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: "Disktroline - The Future of File Transfer",
+    title: "Line - The Future of File Transfer",
     description: "Send unlimited files directly between devices effectively instantly. No servers, no storage, just pure speed.",
     url: 'https://disktroline.vercel.app',
-    siteName: 'Disktroline',
+    siteName: 'Line',
     images: [
       {
         url: '/og-image.jpg', // User should add this image
         width: 1200,
         height: 630,
-        alt: 'Disktroline Preview',
+        alt: 'Line Preview',
       },
     ],
     locale: 'en_US',
@@ -51,7 +51,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: "Disktroline - Secure P2P Direct File Transfer",
+    title: "Line - Secure P2P Direct File Transfer",
     description: "Send unlimited files directly. No servers, just speed.",
     creator: '@jaywantadhau', // Assuming handle
     images: ['/og-image.jpg'],

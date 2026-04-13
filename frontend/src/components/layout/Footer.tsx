@@ -26,7 +26,7 @@ export default function Footer() {
                 <div className="flex flex-col gap-4">
                     <div className="flex items-center gap-2 text-white">
                         <span className="material-symbols-outlined text-primary">hub</span>
-                        <h2 className="text-lg font-bold">Disktroline</h2>
+                        <h2 className="text-lg font-bold">Line</h2>
                     </div>
                     <p className="text-muted text-sm max-w-[240px]">
                         High-performance P2P file sharing for the modern web.
@@ -78,7 +78,7 @@ export default function Footer() {
 
             {/* Copyright */}
             <div className="max-w-[1200px] mx-auto mt-12 pt-8 border-t border-border text-center md:text-left text-xs text-muted">
-                © {new Date().getFullYear()} Disktros Inc. All rights reserved.
+                © {new Date().getFullYear()} Line Inc. All rights reserved.
             </div>
         </footer>
     );
